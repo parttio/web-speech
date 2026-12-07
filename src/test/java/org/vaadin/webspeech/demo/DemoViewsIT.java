@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -168,6 +169,23 @@ class DemoViewsIT {
         assertThat(button("Dictate")).isVisible();
         assertThat(button("Read aloud")).isVisible();
         assertTrue(page.locator("vaadin-select").count() >= 2);
+    }
+
+    @Test
+    void dictationView_usesApplicationTranslations() {
+        try (BrowserContext context = browser.newContext(new Browser.NewContextOptions().setLocale("es-ES"))) {
+            Page spanish = context.newPage();
+            spanish.navigate(BASE);
+            Locator dictate = spanish.getByRole(AriaRole.BUTTON,
+                    new Page.GetByRoleOptions().setName("Dictar").setExact(true));
+            assertThat(dictate).isVisible();
+            assertThat(spanish.getByRole(AriaRole.BUTTON,
+                    new Page.GetByRoleOptions().setName("Leer en voz alta").setExact(true))).isVisible();
+            assertThat(spanish.getByText("Idioma", new Page.GetByTextOptions().setExact(true))).isVisible();
+            assertThat(spanish.getByText("Voz", new Page.GetByTextOptions().setExact(true))).isVisible();
+            assertEquals("Toca para dictar, o mantén pulsado y habla",
+                    dictate.evaluate("b => b.querySelector('vaadin-tooltip').text"));
+        }
     }
 
     @Test

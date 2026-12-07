@@ -92,6 +92,36 @@ language.addValueChangeListener(e -> {
 voice.addValueChangeListener(e -> readAloudButton.setVoice(e.getValue()));
 ```
 
+### Translating the components
+
+The texts and tooltips of `DictationButton` and `ReadAloudButton`, and the default labels of `LanguageSelect` and `VoiceSelect`, come from the application's translations when it has them. With Vaadin's default `I18NProvider`, add the keys to the files in `src/main/resources/vaadin-i18n/`; a key that is missing keeps its English default, and the components follow `UI.setLocale`.
+
+```properties
+webspeech.dictation.text=Dictar
+webspeech.dictation.active-text=Detener dictado
+webspeech.dictation.toggle-tooltip=Dicta texto con el micrófono
+webspeech.dictation.tap-or-hold-tooltip=Toca para dictar, o mantén pulsado y habla
+webspeech.dictation.hold-tooltip=Mantén pulsado y habla
+webspeech.dictation.active-tooltip=Deja de escuchar, Escape para cancelar
+webspeech.dictation.unsupported=Este navegador no admite el reconocimiento de voz
+webspeech.read-aloud.text=Leer en voz alta
+webspeech.read-aloud.active-text=Dejar de leer
+webspeech.read-aloud.tooltip=Lee el texto en voz alta
+webspeech.read-aloud.active-tooltip=Dejar de leer
+webspeech.read-aloud.unsupported=Este navegador no admite la síntesis de voz
+webspeech.language-select.label=Idioma
+webspeech.voice-select.label=Voz
+```
+
+To set texts in code instead, for one button, use an i18n object. Texts set there take precedence over the translations, and the ones left unset keep using them:
+
+```java
+mic.setI18n(new DictationButtonI18n()
+        .setText("Dictar")
+        .setTapOrHoldTooltip("Toca para dictar, o mantén pulsado y habla"));
+reader.setI18n(new ReadAloudButtonI18n().setText("Leer en voz alta"));
+```
+
 ## Speech synthesis
 
 The browser has one speech queue per page, so `SpeechSynthesis` is a static

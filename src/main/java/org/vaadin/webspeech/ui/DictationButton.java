@@ -18,6 +18,8 @@ import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.i18n.LocaleChangeEvent;
+import com.vaadin.flow.i18n.LocaleChangeObserver;
 
 /**
  * A button that dictates text into a field using speech recognition. Tap to
@@ -40,8 +42,12 @@ import com.vaadin.flow.component.icon.VaadinIcon;
  * should use {@link SpeechRecognition#finishBefore(Component)
  * getRecognition().finishBefore(button)}. For more control, use {@link #getRecognition()},
  * e.g. for a {@link SpeechRecognition#setServerFallback server fallback}.
+ * <p>
+ * The texts and tooltips come from the application's translations when it
+ * has them, see {@link DictationButtonI18n} for the keys, or can be set with
+ * {@link #setI18n(DictationButtonI18n)}.
  */
-public class DictationButton extends Button {
+public class DictationButton extends Button implements LocaleChangeObserver {
 
     private final HasValue<?, String> target;
     private final SpeechRecognition recognition;
@@ -49,8 +55,8 @@ public class DictationButton extends Button {
     private boolean append = true;
     private boolean iconOnly;
     private List<ButtonVariant> activeVariants = List.of(ButtonVariant.ERROR);
-    private String idleText = "Dictate";
-    private String activeText = "Stop dictation";
+    private DictationButtonI18n i18n = new DictationButtonI18n();
+    private boolean unsupported;
     private String textBefore = "";
 
     /**
@@ -108,9 +114,19 @@ public class DictationButton extends Button {
         });
     }
 
+    @Override
+    public void localeChange(LocaleChangeEvent event) {
+        updateLook();
+    }
+
     private void markUnsupported() {
+        unsupported = true;
         setEnabled(false);
-        setTooltipText("Speech recognition is not supported by this browser");
+        updateLook();
+    }
+
+    private String text(String explicit, String key, String fallback) {
+        return Translations.get(getLocale(), explicit, key, fallback);
     }
 
     private void updateTarget() {
@@ -122,7 +138,8 @@ public class DictationButton extends Button {
 
     private void updateLook() {
         boolean active = recognition.isActive();
-        String text = active ? activeText : idleText;
+        String text = active ? text(i18n.getActiveText(), DictationButtonI18n.ACTIVE_TEXT, "Stop dictation")
+                : text(i18n.getText(), DictationButtonI18n.TEXT, "Dictate");
         if (iconOnly) {
             setText(null);
             setAriaLabel(text);
@@ -138,13 +155,20 @@ public class DictationButton extends Button {
                 removeThemeVariants(variant);
             }
         });
-        if (isEnabled()) {
-            setTooltipText(active ? "Stop listening, Escape to cancel"
-                    : switch (triggerMode) {
-                        case HOLD -> "Hold down and speak";
-                        case TAP_OR_HOLD -> "Tap to dictate, or hold down and speak";
-                        case TOGGLE -> "Dictate text using your microphone";
-                    });
+        if (unsupported) {
+            setTooltipText(text(i18n.getUnsupported(), DictationButtonI18n.UNSUPPORTED,
+                    "Speech recognition is not supported by this browser"));
+        } else if (active) {
+            setTooltipText(text(i18n.getActiveTooltip(), DictationButtonI18n.ACTIVE_TOOLTIP,
+                    "Stop listening, Escape to cancel"));
+        } else {
+            setTooltipText(switch (triggerMode) {
+                case HOLD -> text(i18n.getHoldTooltip(), DictationButtonI18n.HOLD_TOOLTIP, "Hold down and speak");
+                case TAP_OR_HOLD -> text(i18n.getTapOrHoldTooltip(), DictationButtonI18n.TAP_OR_HOLD_TOOLTIP,
+                        "Tap to dictate, or hold down and speak");
+                case TOGGLE -> text(i18n.getToggleTooltip(), DictationButtonI18n.TOGGLE_TOOLTIP,
+                        "Dictate text using your microphone");
+            });
         }
     }
 
@@ -228,15 +252,33 @@ public class DictationButton extends Button {
 
     /**
      * Sets the button texts. With {@link #setIconOnly(boolean)} they are the
-     * accessible name.
+     * accessible name. Same as setting them with {@link #setI18n}.
      *
      * @param idleText   text when not listening, default "Dictate"
      * @param activeText text when listening, default "Stop dictation"
      */
     public void setTexts(String idleText, String activeText) {
-        this.idleText = idleText;
-        this.activeText = activeText;
+        i18n.setText(idleText).setActiveText(activeText);
         updateLook();
+    }
+
+    /**
+     * Sets the texts and tooltips. Texts left {@code null} come from the
+     * application's translations or the English defaults.
+     *
+     * @param i18n the texts
+     */
+    public void setI18n(DictationButtonI18n i18n) {
+        this.i18n = Objects.requireNonNull(i18n, "i18n must not be null");
+        updateLook();
+    }
+
+    /**
+     * @return the texts set with {@link #setI18n}, changes take effect on the
+     *         next call to {@link #setI18n}
+     */
+    public DictationButtonI18n getI18n() {
+        return i18n;
     }
 
     /**
