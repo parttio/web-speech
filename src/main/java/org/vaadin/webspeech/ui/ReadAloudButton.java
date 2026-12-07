@@ -12,6 +12,8 @@ import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.function.SerializableSupplier;
+import com.vaadin.flow.i18n.LocaleChangeEvent;
+import com.vaadin.flow.i18n.LocaleChangeObserver;
 
 /**
  * A button that reads text aloud using speech synthesis. Click again while
@@ -21,16 +23,20 @@ import com.vaadin.flow.function.SerializableSupplier;
  * add(new ReadAloudButton(() -> article.getText()));
  * add(new ReadAloudButton(textArea));
  * }</pre>
+ * <p>
+ * The texts and tooltips come from the application's translations when it
+ * has them, see {@link ReadAloudButtonI18n} for the keys, or can be set with
+ * {@link #setI18n(ReadAloudButtonI18n)}.
  */
-public class ReadAloudButton extends Button {
+public class ReadAloudButton extends Button implements LocaleChangeObserver {
 
     private final SerializableSupplier<String> text;
     private Locale lang;
     private Voice voice;
     private Double rate;
     private boolean speaking;
-    private String idleText = "Read aloud";
-    private String activeText = "Stop reading";
+    private boolean unsupported;
+    private ReadAloudButtonI18n i18n = new ReadAloudButtonI18n();
 
     /**
      * @param text supplies the text to read when the button is clicked
@@ -65,8 +71,9 @@ public class ReadAloudButton extends Button {
         SpeechSynthesis.speak(utterance.build(), () -> setSpeaking(false), error -> {
             setSpeaking(false);
             if (error.code() == SynthesisErrorCode.SYNTHESIS_UNAVAILABLE) {
+                unsupported = true;
                 setEnabled(false);
-                setTooltipText("Speech synthesis is not supported by this browser");
+                updateLook();
             }
         });
     }
@@ -76,10 +83,27 @@ public class ReadAloudButton extends Button {
         updateLook();
     }
 
+    @Override
+    public void localeChange(LocaleChangeEvent event) {
+        updateLook();
+    }
+
+    private String text(String explicit, String key, String fallback) {
+        return Translations.get(getLocale(), explicit, key, fallback);
+    }
+
     private void updateLook() {
-        setText(speaking ? activeText : idleText);
+        setText(speaking ? text(i18n.getActiveText(), ReadAloudButtonI18n.ACTIVE_TEXT, "Stop reading")
+                : text(i18n.getText(), ReadAloudButtonI18n.TEXT, "Read aloud"));
         setIcon((speaking ? VaadinIcon.STOP : VaadinIcon.PLAY).create());
-        setTooltipText(speaking ? "Stop reading" : "Read the text aloud");
+        if (unsupported) {
+            setTooltipText(text(i18n.getUnsupported(), ReadAloudButtonI18n.UNSUPPORTED,
+                    "Speech synthesis is not supported by this browser"));
+        } else if (speaking) {
+            setTooltipText(text(i18n.getActiveTooltip(), ReadAloudButtonI18n.ACTIVE_TOOLTIP, "Stop reading"));
+        } else {
+            setTooltipText(text(i18n.getTooltip(), ReadAloudButtonI18n.TOOLTIP, "Read the text aloud"));
+        }
     }
 
     /**
@@ -106,14 +130,32 @@ public class ReadAloudButton extends Button {
     }
 
     /**
-     * Sets the button texts.
+     * Sets the button texts. Same as setting them with {@link #setI18n}.
      *
      * @param idleText   text when not speaking, default "Read aloud"
      * @param activeText text when speaking, default "Stop reading"
      */
     public void setTexts(String idleText, String activeText) {
-        this.idleText = idleText;
-        this.activeText = activeText;
+        i18n.setText(idleText).setActiveText(activeText);
         updateLook();
+    }
+
+    /**
+     * Sets the texts and tooltips. Texts left {@code null} come from the
+     * application's translations or the English defaults.
+     *
+     * @param i18n the texts
+     */
+    public void setI18n(ReadAloudButtonI18n i18n) {
+        this.i18n = Objects.requireNonNull(i18n, "i18n must not be null");
+        updateLook();
+    }
+
+    /**
+     * @return the texts set with {@link #setI18n}, changes take effect on the
+     *         next call to {@link #setI18n}
+     */
+    public ReadAloudButtonI18n getI18n() {
+        return i18n;
     }
 }

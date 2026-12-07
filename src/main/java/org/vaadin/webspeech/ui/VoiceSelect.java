@@ -9,26 +9,37 @@ import org.vaadin.webspeech.Voice;
 
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.i18n.LocaleChangeEvent;
+import com.vaadin.flow.i18n.LocaleChangeObserver;
 
 /**
  * Select for choosing a speech synthesis voice from the voices available in the
  * user's browser. Optionally limited to a language with
  * {@link #setLanguage(Locale)}, e.g. from a {@link LanguageSelect}.
  */
-public class VoiceSelect extends Select<Voice> {
+public class VoiceSelect extends Select<Voice> implements LocaleChangeObserver {
+
+    static final String LABEL = "webspeech.voice-select.label";
 
     private List<Voice> allVoices = List.of();
     private Locale language;
+    private boolean translatedLabel;
 
+    /**
+     * Creates a select labeled with the application's translation for the
+     * key {@code webspeech.voice-select.label}, or "Voice".
+     */
     public VoiceSelect() {
-        this("Voice");
+        this(null);
+        translatedLabel = true;
+        updateLabel();
     }
 
     /**
      * @param label the label
      */
     public VoiceSelect(String label) {
-        setLabel(label);
+        super.setLabel(label);
         setItemLabelGenerator(v -> language == null ? v.name() + " (" + v.lang() + ")" : v.name());
     }
 
@@ -75,6 +86,23 @@ public class VoiceSelect extends Select<Voice> {
             setValue(previous);
         } else if (!voices.isEmpty()) {
             setValue(voices.stream().filter(Voice::defaultVoice).findFirst().orElse(voices.get(0)));
+        }
+    }
+
+    @Override
+    public void setLabel(String label) {
+        translatedLabel = false;
+        super.setLabel(label);
+    }
+
+    @Override
+    public void localeChange(LocaleChangeEvent event) {
+        updateLabel();
+    }
+
+    private void updateLabel() {
+        if (translatedLabel) {
+            super.setLabel(Translations.get(getLocale(), null, LABEL, "Voice"));
         }
     }
 }
