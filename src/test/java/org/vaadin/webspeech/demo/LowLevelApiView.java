@@ -13,6 +13,7 @@ import org.vaadin.webspeech.ui.LanguageSelect;
 import org.vaadin.webspeech.ui.VoiceSelect;
 
 import com.vaadin.flow.component.AttachEvent;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -124,10 +125,11 @@ public class LowLevelApiView extends VerticalLayout {
     @Override
     protected void onAttach(AttachEvent attachEvent) {
         super.onAttach(attachEvent);
-        // Support is detected asynchronously, the voices arrive after it
-        SpeechSynthesis.getVoices(attachEvent.getUI(), voices -> log("support: synthesis="
-                + SpeechSynthesis.getSupport() + ", recognition=" + SpeechRecognition.getSupport()
-                + ", " + voices.size() + " voices"));
+        // Support and voices are both detected asynchronously, in no fixed order
+        UI ui = attachEvent.getUI();
+        SpeechRecognition.whenSupportKnown(ui, recognition -> SpeechSynthesis.getVoices(ui,
+                voices -> log("support: synthesis=" + SpeechSynthesis.getSupport(ui) + ", recognition="
+                        + recognition + ", " + voices.size() + " voices")));
     }
 
     private void record() {
