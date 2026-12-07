@@ -264,6 +264,23 @@ disables itself.
 
 The available voices depend on the browser and the operating system.
 
+## Strict Content Security Policy
+
+Vaadin 25.4 can send a strict Content Security Policy, with `contentSecurityPolicy=strict`. The policy does not let the browser compile JavaScript from strings, and Vaadin refuses the strings that WebSpeech sends with a `ContentSecurityPolicyViolationException`. Under that policy, also add the `csp` JAR of the add-on:
+
+```xml
+<dependency>
+    <groupId>org.parttio</groupId>
+    <artifactId>web-speech</artifactId>
+    <version>3.0.1</version>
+    <classifier>csp</classifier>
+</dependency>
+```
+
+It declares those strings as [fallbacks](https://vaadin.com/docs/latest/flow/security/protections/content-security-policy): the application build puts their JavaScript into the frontend bundle, and Vaadin runs it instead of the strings. This needs a frontend build, which Vaadin runs by itself in development mode. Applications without a strict policy, and applications on Vaadin before 25.4, do not need it.
+
+The fallbacks are in `src/csp/java`, compiled apart against Flow 25.4 by the build, so the IDE does not see that folder as a source root. `CspFallbacksTest` fails when a string that the add-on sends has no matching fallback.
+
 ## Where speech is processed
 
 By default the browser decides where speech is recognized: Chrome sends the
