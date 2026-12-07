@@ -9,16 +9,18 @@ Vaadin Flow, using the browser's
   [`SpeechSynthesis`](src/main/java/org/vaadin/webspeech/SpeechSynthesis.java).
 - Ready-made components for the common cases: `DictationButton`,
   `ReadAloudButton`, `LanguageSelect` and `VoiceSelect`.
-- No frontend build impact: the add-on has no `@JsModule` or npm dependency,
-  so adding it does not require a custom frontend bundle.
+- Works under the strict Content Security Policy of Vaadin 25.4 (`contentSecurityPolicy=strict`): no JavaScript is sent to the browser as a string.
 
-Requires Vaadin 25.
+| Vaadin | WebSpeech |
+| --- | --- |
+| 25.4 and newer | 4.x |
+| 25.0 to 25.3 | 3.x, which sends JavaScript as strings and does not work under a strict Content Security Policy |
 
 ```xml
 <dependency>
     <groupId>org.parttio</groupId>
     <artifactId>web-speech</artifactId>
-    <version>3.0.0</version>
+    <version>4.0.0</version>
 </dependency>
 ```
 
@@ -315,12 +317,9 @@ after a final result when `continuous` is false, as the browser does. See
 
 ## How it works
 
-The client-side code is a small ES module (`speech.js`) shipped as a classpath
-resource. It is served through a `DownloadHandler` on the UI element and loaded
-on demand with a dynamic `import()`. Events from the browser are dispatched on
-the UI element and routed to the right Java listeners. This keeps the add-on
-free of frontend build dependencies and works the same in every deployment,
-including with `@PreserveOnRefresh` and while a modal dialog is open.
+The client-side code is a small ES module (`speech.js`) in the add-on's `META-INF/frontend`. The calls into it are declared in Java with `@JsDefinition` and `@JsDefinitionImport`, so the build puts them into the application's frontend bundle and the browser compiles nothing from strings; the module is loaded by the first call. Events from the browser are dispatched on the UI element and routed to the right Java listeners. This works the same in every deployment, including with `@PreserveOnRefresh` and while a modal dialog is open.
+
+Since 4.0 the add-on is part of the application's frontend build, as any add-on with declared JavaScript: adding it makes Vaadin build the bundle again. 3.x loaded `speech.js` at runtime and needed no build, at the cost of sending its calls as strings.
 
 ### A candidate for Vaadin Flow
 
@@ -331,9 +330,8 @@ into Flow, or serve as the basis for such an API:
 - The Java API follows the browser API's names and concepts
   (`SpeechRecognition`, `SpeechSynthesis`, `Utterance`) with typed options,
   results and error codes instead of strings.
-- It only depends on Flow's public API (`Element.executeJs`, element event
-  listeners, `DownloadHandler`, `ElementRequestHandler`), with no web
-  component, npm package or frontend build step.
+- It only depends on Flow's public API (declared JavaScript with `@JsDefinition`, element event
+  listeners, `ElementRequestHandler`), with no web component or npm package.
 - State is per UI and tied to component attach and detach, so nothing leaks
   between views or sessions.
 - `SimulatedSpeech` gives a browserless testing story out of the box.

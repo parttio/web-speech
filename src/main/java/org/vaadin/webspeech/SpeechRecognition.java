@@ -217,7 +217,7 @@ public class SpeechRecognition implements Serializable {
     public static void checkOnDeviceAvailability(UI ui, Locale lang,
             SerializableConsumer<OnDeviceAvailability> callback) {
         Objects.requireNonNull(callback, "callback must not be null");
-        SpeechClient.get(ui).call("m.onDeviceAvailability($0)", lang == null ? null : lang.toLanguageTag())
+        SpeechClient.get(ui).js().onDeviceAvailability(lang == null ? null : lang.toLanguageTag())
                 .then(String.class, value -> callback.accept(OnDeviceAvailability.fromJs(value)),
                         error -> callback.accept(OnDeviceAvailability.UNAVAILABLE));
     }
@@ -245,7 +245,7 @@ public class SpeechRecognition implements Serializable {
      */
     public static void installOnDevice(UI ui, Locale lang, SerializableConsumer<Boolean> callback) {
         Objects.requireNonNull(callback, "callback must not be null");
-        SpeechClient.get(ui).call("m.installOnDevice($0)", lang == null ? null : lang.toLanguageTag())
+        SpeechClient.get(ui).js().installOnDevice(lang == null ? null : lang.toLanguageTag())
                 .then(Boolean.class, callback, error -> callback.accept(false));
     }
 
@@ -276,7 +276,7 @@ public class SpeechRecognition implements Serializable {
                 "The owner component must be attached before starting speech recognition"));
         connect(ui);
         begin();
-        client.call("m.startRecognition(this, $0, $1, $2)", id, config(), liveTargetElement()).then(ok -> {
+        client.js().startRecognition(id, config(), liveTargetElement()).then(ok -> {
         }, failure -> {
             fireError(new RecognitionError(RecognitionErrorCode.START_FAILED, "start-failed", failure));
             finish();
@@ -289,7 +289,7 @@ public class SpeechRecognition implements Serializable {
      */
     public void stop() {
         if (active) {
-            client.call("m.stopRecognition($0)", id);
+            client.js().stopRecognition(id);
         }
     }
 
@@ -301,7 +301,7 @@ public class SpeechRecognition implements Serializable {
      */
     public void abort() {
         if (active) {
-            client.call("m.abortRecognition($0)", id);
+            client.js().abortRecognition(id);
         }
     }
 
@@ -330,7 +330,7 @@ public class SpeechRecognition implements Serializable {
             bindTriggerInBrowser(ui);
             return () -> {
                 if (client != null) {
-                    client.call("m.unbindTrigger($0)", id);
+                    client.js().unbindTrigger(id);
                 }
             };
         });
@@ -371,11 +371,10 @@ public class SpeechRecognition implements Serializable {
         key.getKeys().forEach(keys::add);
         keyBinding = new OwnerBinding(owner, ui -> {
             connect(ui);
-            client.call("(m.configure(this, $0, $1, $2), m.bindKey(this, $0, $3, $4))", id, config(),
-                    liveTargetElement(), keys, mode.jsName());
+            client.js().bindKey(id, config(), liveTargetElement(), keys, mode.jsName());
             return () -> {
                 if (client != null) {
-                    client.call("m.unbindKey($0)", id);
+                    client.js().unbindKey(id);
                 }
             };
         });
@@ -408,10 +407,10 @@ public class SpeechRecognition implements Serializable {
         String key = id + ":" + SpeechClient.newId();
         return new OwnerBinding(component, ui -> {
             connect(ui);
-            client.call("m.finishBefore($0, $1, $2)", id, component.getElement(), key);
+            client.js().finishBefore(id, component.getElement(), key);
             return () -> {
                 if (client != null) {
-                    client.call("m.unfinishBefore($0)", key);
+                    client.js().unfinishBefore(key);
                 }
             };
         });
@@ -439,8 +438,7 @@ public class SpeechRecognition implements Serializable {
             return;
         }
         connect(ui);
-        client.call("(m.configure(this, $0, $1, $2), m.bindTrigger(this, $3, $0, $4))", id, config(),
-                liveTargetElement(), trigger.getElement(), triggerMode.jsName());
+        client.js().bindTrigger(id, config(), liveTargetElement(), trigger.getElement(), triggerMode.jsName());
     }
 
     /**
@@ -654,7 +652,7 @@ public class SpeechRecognition implements Serializable {
     /** On detach: the browser side is gone or going, so end the session. */
     private void disconnect() {
         if (client != null && eventRegistration != null) {
-            client.call("m.dispose($0)", id);
+            client.js().dispose(id);
         }
         if (eventRegistration != null) {
             eventRegistration.remove();
@@ -680,7 +678,7 @@ public class SpeechRecognition implements Serializable {
         if (eventRegistration != null) {
             eventRegistration.remove();
             eventRegistration = null;
-            client.call("m.dispose($0)", id);
+            client.js().dispose(id);
         }
         if (transcriberRegistration != null) {
             transcriberRegistration.remove();
@@ -691,7 +689,7 @@ public class SpeechRecognition implements Serializable {
     /** Sends the current configuration to the browser, for trigger-started sessions. */
     private void pushConfig() {
         if (client != null && eventRegistration != null && (triggerBinding != null || keyBinding != null)) {
-            client.call("m.configure(this, $0, $1, $2)", id, config(), liveTargetElement());
+            client.js().configure(id, config(), liveTargetElement());
         }
     }
 

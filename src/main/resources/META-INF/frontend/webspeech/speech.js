@@ -2,12 +2,10 @@
  * Client side of the WebSpeech add-on: a thin layer on top of the Web Speech
  * API (speechSynthesis and SpeechRecognition).
  *
- * This is a plain ES module served by the Java side (SpeechClient) through a
- * DownloadHandler on the UI element. The Java side loads it
- * lazily with a dynamic import() from Element.executeJs, so the add-on needs no
- * frontend build (no @JsModule, no custom development bundle). The browser
- * caches the module, so repeated imports are cheap, and after a page reload
- * (e.g. with @PreserveOnRefresh) it is simply imported again.
+ * The Java side calls it through SpeechJs, a @JsDefinition interface that
+ * imports this module, so the calls are in the application's bundle and work
+ * under a strict Content Security Policy. The module is loaded by the first
+ * call.
  *
  * Events are dispatched as CustomEvents on the host element passed in by the
  * Java side (the UI element, i.e. <body>):
