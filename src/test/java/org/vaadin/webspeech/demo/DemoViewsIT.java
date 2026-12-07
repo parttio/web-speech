@@ -427,7 +427,8 @@ class DemoViewsIT {
         page.navigate(BASE + "low-level");
         assertThat(log()).containsText("support:");
         button("On-device?").click();
-        assertThat(log()).containsText("on-device availability for null: UNAVAILABLE");
+        // The language is null without voices (CI), the preselected one with them (macOS)
+        assertThat(log()).containsText(Pattern.compile("on-device availability for \\S+: UNAVAILABLE"));
         engineSelect("PREFER_ON_DEVICE");
         button("Record").click();
         assertThat(log()).containsText("recognition active: true");
