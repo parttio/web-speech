@@ -12,6 +12,8 @@
     <properties>
         <vaadin.version>25.3.5</vaadin.version>
         <maven.compiler.release>21</maven.compiler.release>
+        <!-- The csp classifier JAR is compiled against this Flow, see src/csp -->
+        <csp.flow.version>25.4.0-rc1</csp.flow.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
@@ -122,6 +124,75 @@
                         <exclude>META-INF/VAADIN/config/flow-build-info.json</exclude>
                     </excludes>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>csp-jar</id>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                        <configuration>
+                            <classifier>csp</classifier>
+                            <classesDirectory>${project.build.directory}/csp-classes</classesDirectory>
+                            <excludes combine.self="override" />
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- The csp classifier JAR: the fallbacks in src/csp need Flow 25.4,
+                 the rest of the add-on does not, so they are compiled apart
+                 against that Flow only -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <id>csp-flow</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>copy</goal>
+                        </goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>com.vaadin</groupId>
+                                    <artifactId>flow-server</artifactId>
+                                    <version>${csp.flow.version}</version>
+                                </artifactItem>
+                            </artifactItems>
+                            <outputDirectory>${project.build.directory}/csp-lib</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>csp-compile</id>
+                        <phase>process-classes</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <mkdir dir="${project.build.directory}/csp-classes" />
+                                <javac srcdir="${project.basedir}/src/csp/java"
+                                        destdir="${project.build.directory}/csp-classes"
+                                        release="${maven.compiler.release}"
+                                        encoding="${project.build.sourceEncoding}"
+                                        includeantruntime="false">
+                                    <classpath>
+                                        <fileset dir="${project.build.directory}/csp-lib" includes="*.jar" />
+                                    </classpath>
+                                </javac>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
 
             <plugin>
