@@ -5,8 +5,8 @@ Vaadin Flow, using the browser's
 [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API).
 
 - A typed Java API that mirrors the browser API:
-  [`SpeechRecognition`](src/main/java/org/vaadin/webspeech/SpeechRecognition.java) and
-  [`SpeechSynthesis`](src/main/java/org/vaadin/webspeech/SpeechSynthesis.java).
+  [`SpeechRecognition`](web-speech/src/main/java/org/vaadin/webspeech/SpeechRecognition.java) and
+  [`SpeechSynthesis`](web-speech/src/main/java/org/vaadin/webspeech/SpeechSynthesis.java).
 - Ready-made components for the common cases: `DictationButton`,
   `ReadAloudButton`, `LanguageSelect` and `VoiceSelect`.
 - No frontend build impact: the add-on has no `@JsModule` or npm dependency,
@@ -264,6 +264,20 @@ disables itself.
 
 The available voices depend on the browser and the operating system.
 
+## Strict Content Security Policy
+
+Vaadin 25.4 can send a strict Content Security Policy, with `contentSecurityPolicy=strict`. The policy does not let the browser compile JavaScript from strings, and Vaadin refuses the strings that WebSpeech sends with a `ContentSecurityPolicyViolationException`. Under that policy, also add `web-speech-csp`, with the same version as `web-speech`:
+
+```xml
+<dependency>
+    <groupId>org.parttio</groupId>
+    <artifactId>web-speech-csp</artifactId>
+    <version>3.0.1</version>
+</dependency>
+```
+
+It declares those strings as [fallbacks](https://vaadin.com/docs/latest/flow/security/protections/content-security-policy): the application build puts their JavaScript into the frontend bundle, and Vaadin runs it instead of the strings. This needs a frontend build, which Vaadin runs by itself in development mode. Applications without a strict policy, and applications on Vaadin before 25.4, do not need it.
+
 ## Where speech is processed
 
 By default the browser decides where speech is recognized: Chrome sends the
@@ -311,7 +325,7 @@ For end-to-end tests in a headless browser (e.g. Playwright), replace
 the standard API. The fake must call `onend` when stopped, and also on its own
 after a final result when `continuous` is false, as the browser does. See
 `FAKE_SPEECH` in
-[`DemoViewsIT`](src/test/java/org/vaadin/webspeech/demo/DemoViewsIT.java).
+[`DemoViewsIT`](web-speech/src/test/java/org/vaadin/webspeech/demo/DemoViewsIT.java).
 
 ## How it works
 
@@ -359,18 +373,18 @@ Replace the `org.vaadin.addons.manolo:voice-engine` dependency with
 | `setContinuous(true)`                           | `RecognitionOptions.continuous(true)`                       |
 
 If you want to keep the old toolbar, the test sources contain
-[`LegacyVoiceEngine`](src/test/java/org/vaadin/webspeech/demo/LegacyVoiceEngine.java),
+[`LegacyVoiceEngine`](web-speech/src/test/java/org/vaadin/webspeech/demo/LegacyVoiceEngine.java),
 a replica of the 1.x/2.x component built on the 3.0 API, which you can copy into
 your project.
 
 ## Development
 
 ```
-mvn jetty:run      # demos at http://localhost:8080
-mvn verify -Pit    # integration tests with Playwright (headless Chromium)
+mvn -pl web-speech jetty:run   # demos at http://localhost:8080
+mvn verify -Pit                # integration tests with Playwright (headless Chromium)
 ```
 
-The demo views are in `src/test/java`: typical use with the ready-made
+The demo views are in `web-speech/src/test/java`: typical use with the ready-made
 components, the low-level API, and the 1.x/2.x toolbar replica.
 
 ### Releasing

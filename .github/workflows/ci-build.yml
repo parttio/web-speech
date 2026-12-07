@@ -25,6 +25,6 @@ jobs:
       - name: Build and run unit tests
         run: mvn --batch-mode --update-snapshots install javadoc:javadoc
       - name: Install Chromium for Playwright
-        run: mvn --batch-mode exec:java -Dexec.classpathScope=test -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps chromium"
+        run: mvn --batch-mode -pl web-speech exec:java -Dexec.classpathScope=test -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps chromium"
       - name: Run integration tests
         run: mvn --batch-mode verify -Pit
