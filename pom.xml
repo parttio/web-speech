@@ -4,13 +4,13 @@
 
     <groupId>org.parttio</groupId>
     <artifactId>web-speech</artifactId>
-    <version>3.0.1-SNAPSHOT</version>
+    <version>3.0.1-alpha3</version>
     <name>WebSpeech for Vaadin</name>
     <description>Speech recognition and speech synthesis for Vaadin Flow using the browser's Web Speech API. Formerly Voice Engine (org.vaadin.addons.manolo:voice-engine).</description>
     <url>https://github.com/parttio/web-speech</url>
 
     <properties>
-        <vaadin.version>25.3.5</vaadin.version>
+        <vaadin.version>25.4.0-rc3</vaadin.version>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -136,6 +136,11 @@
                     <supportedPackagings>
                         <supportedPackaging>jar</supportedPackaging>
                     </supportedPackagings>
+                    <!-- Any JavaScript sent as a string without a fallback throws,
+                         so the demos and the integration tests catch it -->
+                    <systemProperties>
+                        <vaadin.contentSecurityPolicy>strict</vaadin.contentSecurityPolicy>
+                    </systemProperties>
                 </configuration>
             </plugin>
 

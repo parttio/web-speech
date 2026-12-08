@@ -264,6 +264,10 @@ disables itself.
 
 The available voices depend on the browser and the operating system.
 
+## Strict Content Security Policy
+
+Vaadin 25.4 can send a strict Content Security Policy, with `contentSecurityPolicy=strict`, which refuses JavaScript sent as a string. The add-on still sends strings, so that the same JAR runs on Vaadin 25.1 to 25.3, and declares each of them as a [fallback](https://vaadin.com/docs/latest/flow/security/protections/content-security-policy) in `WebSpeechFallbacks`: on 25.4 the application build puts their JavaScript into the bundle, and Vaadin runs it instead of the string. On older versions the annotations and the interface are not there at runtime, and nothing loads it. The add-on is compiled against Vaadin 25.4 for this.
+
 ## Where speech is processed
 
 By default the browser decides where speech is recognized: Chrome sends the
