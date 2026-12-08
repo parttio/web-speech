@@ -127,9 +127,14 @@ final class SpeechClient implements Serializable {
         return UUID.randomUUID().toString();
     }
 
-    /** The calls into the module, run on the UI element. */
+    /** The calls into the module. */
     SpeechJs js() {
-        return ui.getElement().executeJs(SpeechJs.class);
+        return ui.getPage().executeModuleJs(SpeechJs.class);
+    }
+
+    /** The UI element, on which the module dispatches its events. */
+    Element host() {
+        return ui.getElement();
     }
 
     /**

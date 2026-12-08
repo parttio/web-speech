@@ -39,7 +39,7 @@ final class SynthesisTracker implements Serializable {
         String id = SpeechClient.newId();
         Registration registration = client.onSynthesisEvent(id, json -> handle(id, json));
         pending.put(id, new Pending(utterance, onEnd, onError, registration));
-        client.js().speak(id, utterance.text(), utterance.toJson())
+        client.js().speak(client.host(), id, utterance.text(), utterance.toJson())
                 .then(ok -> {
                 }, failure -> finish(id, new SynthesisError(SynthesisErrorCode.SYNTHESIS_UNAVAILABLE, failure)));
         updateState();

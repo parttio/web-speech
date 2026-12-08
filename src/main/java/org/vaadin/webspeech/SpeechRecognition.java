@@ -276,7 +276,7 @@ public class SpeechRecognition implements Serializable {
                 "The owner component must be attached before starting speech recognition"));
         connect(ui);
         begin();
-        client.js().startRecognition(id, config(), liveTargetElement()).then(ok -> {
+        client.js().startRecognition(client.host(), id, config(), liveTargetElement()).then(ok -> {
         }, failure -> {
             fireError(new RecognitionError(RecognitionErrorCode.START_FAILED, "start-failed", failure));
             finish();
@@ -371,7 +371,8 @@ public class SpeechRecognition implements Serializable {
         key.getKeys().forEach(keys::add);
         keyBinding = new OwnerBinding(owner, ui -> {
             connect(ui);
-            client.js().bindKey(id, config(), liveTargetElement(), keys, mode.jsName());
+            client.js().configure(client.host(), id, config(), liveTargetElement());
+            client.js().bindKey(client.host(), id, keys, mode.jsName());
             return () -> {
                 if (client != null) {
                     client.js().unbindKey(id);
@@ -438,7 +439,8 @@ public class SpeechRecognition implements Serializable {
             return;
         }
         connect(ui);
-        client.js().bindTrigger(id, config(), liveTargetElement(), trigger.getElement(), triggerMode.jsName());
+        client.js().configure(client.host(), id, config(), liveTargetElement());
+        client.js().bindTrigger(client.host(), trigger.getElement(), id, triggerMode.jsName());
     }
 
     /**
@@ -689,7 +691,7 @@ public class SpeechRecognition implements Serializable {
     /** Sends the current configuration to the browser, for trigger-started sessions. */
     private void pushConfig() {
         if (client != null && eventRegistration != null && (triggerBinding != null || keyBinding != null)) {
-            client.js().configure(id, config(), liveTargetElement());
+            client.js().configure(client.host(), id, config(), liveTargetElement());
         }
     }
 

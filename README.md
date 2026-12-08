@@ -317,7 +317,7 @@ after a final result when `continuous` is false, as the browser does. See
 
 ## How it works
 
-The client-side code is a small ES module (`speech.js`) in the add-on's `META-INF/frontend`. The calls into it are declared in Java with `@JsDefinition` and `@JsDefinitionImport`, so the build puts them into the application's frontend bundle and the browser compiles nothing from strings; the module is loaded by the first call. Events from the browser are dispatched on the UI element and routed to the right Java listeners. This works the same in every deployment, including with `@PreserveOnRefresh` and while a modal dialog is open.
+The client-side code is a small ES module (`speech.js`) in the add-on's `META-INF/frontend`. The calls into it are declared in Java with `@JsDefinition` and `@JsDefinitionImport`, so the build puts them into the application's frontend bundle and the browser compiles nothing from strings, one Java method per export. Events from the browser are dispatched on the UI element and routed to the right Java listeners. This works the same in every deployment, including with `@PreserveOnRefresh` and while a modal dialog is open.
 
 Since 4.0 the add-on is part of the application's frontend build, as any add-on with declared JavaScript: adding it makes Vaadin build the bundle again. 3.x loaded `speech.js` at runtime and needed no build, at the cost of sending its calls as strings.
 

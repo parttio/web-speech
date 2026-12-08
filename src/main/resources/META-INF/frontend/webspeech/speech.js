@@ -2,10 +2,9 @@
  * Client side of the WebSpeech add-on: a thin layer on top of the Web Speech
  * API (speechSynthesis and SpeechRecognition).
  *
- * The Java side calls it through SpeechJs, a @JsDefinition interface that
- * imports this module, so the calls are in the application's bundle and work
- * under a strict Content Security Policy. The module is loaded by the first
- * call.
+ * The Java side calls the exports through SpeechJs, a @JsDefinition interface
+ * with one method per export, so the calls are in the application's bundle
+ * and work under a strict Content Security Policy.
  *
  * Events are dispatched as CustomEvents on the host element passed in by the
  * Java side (the UI element, i.e. <body>):
