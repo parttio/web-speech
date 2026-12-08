@@ -39,14 +39,14 @@ final class SynthesisTracker implements Serializable {
         String id = SpeechClient.newId();
         Registration registration = client.onSynthesisEvent(id, json -> handle(id, json));
         pending.put(id, new Pending(utterance, onEnd, onError, registration));
-        client.call("m.speak(this, $0, $1, $2)", id, utterance.text(), utterance.toJson())
+        client.js().speak(client.host(), id, utterance.text(), utterance.toJson())
                 .then(ok -> {
                 }, failure -> finish(id, new SynthesisError(SynthesisErrorCode.SYNTHESIS_UNAVAILABLE, failure)));
         updateState();
     }
 
     void cancel() {
-        client.call("m.cancel()");
+        client.js().cancel();
         List<Pending> cancelled = new ArrayList<>(pending.values());
         pending.clear();
         paused = false;
@@ -57,7 +57,7 @@ final class SynthesisTracker implements Serializable {
     }
 
     void pause() {
-        client.call("m.pause()");
+        client.js().pause();
         if (!pending.isEmpty()) {
             paused = true;
             updateState();
@@ -65,7 +65,7 @@ final class SynthesisTracker implements Serializable {
     }
 
     void resume() {
-        client.call("m.resume()");
+        client.js().resume();
         paused = false;
         updateState();
     }

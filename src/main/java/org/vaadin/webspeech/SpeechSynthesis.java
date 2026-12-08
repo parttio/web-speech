@@ -182,7 +182,7 @@ public final class SpeechSynthesis implements Serializable {
      * @param callback receives the voices, possibly an empty list
      */
     public static void getVoices(UI ui, SerializableConsumer<List<Voice>> callback) {
-        SpeechClient.get(ui).call("m.voices()").then(new TypeReference<List<Voice>>() {
+        SpeechClient.get(ui).js().voices().then(new TypeReference<List<Voice>>() {
         }, callback, error -> callback.accept(List.of()));
     }
 
@@ -233,8 +233,8 @@ public final class SpeechSynthesis implements Serializable {
         Objects.requireNonNull(component, "component must not be null");
         return new OwnerBinding(component, ui -> {
             SpeechClient client = SpeechClient.get(ui);
-            client.call("m.prime($0)", component.getElement());
-            return () -> client.call("m.unprime($0)", component.getElement());
+            client.js().prime(component.getElement());
+            return () -> client.js().unprime(component.getElement());
         });
     }
 
