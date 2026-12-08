@@ -144,8 +144,16 @@ final class SpeechClient implements Serializable {
      * {@code this} is the UI element and {@code $0...} are the given arguments.
      */
     PendingJavaScriptResult call(String expression, Object... args) {
-        return ui.getElement().executeJs("return import(new URL(this.getAttribute('" + MODULE_ATTRIBUTE
-                + "'), document.baseURI).href).then(m => " + expression + ")", args);
+        return ui.getElement().executeJs(script(expression), args);
+    }
+
+    /**
+     * The JavaScript that {@link #call} sends. Must stay a constant per call
+     * site: web-speech-csp declares each of these strings as a fallback.
+     */
+    static String script(String expression) {
+        return "return import(new URL(this.getAttribute('" + MODULE_ATTRIBUTE
+                + "'), document.baseURI).href).then(m => " + expression + ")";
     }
 
     /**
