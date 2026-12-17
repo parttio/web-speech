@@ -5,6 +5,7 @@ import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.js.JsDefinition;
 import com.vaadin.flow.js.JsDefinitionImport;
 import com.vaadin.flow.js.JsModuleInvokers;
+import com.vaadin.flow.js.OptionalElement;
 
 import tools.jackson.databind.JsonNode;
 
@@ -22,6 +23,7 @@ interface SpeechJs extends JsModuleInvokers {
 
     PendingJavaScriptResult voices();
 
+    @OptionalElement
     PendingJavaScriptResult speak(Element host, String id, String text, JsonNode options);
 
     void cancel();
@@ -30,16 +32,20 @@ interface SpeechJs extends JsModuleInvokers {
 
     void resume();
 
+    @OptionalElement
     void prime(Element element);
 
+    @OptionalElement
     void unprime(Element element);
 
     PendingJavaScriptResult onDeviceAvailability(String lang);
 
     PendingJavaScriptResult installOnDevice(String lang);
 
+    @OptionalElement
     void configure(Element host, String id, JsonNode config, Element target);
 
+    @OptionalElement
     PendingJavaScriptResult startRecognition(Element host, String id, JsonNode config, Element target);
 
     void stopRecognition(String id);
@@ -48,14 +54,17 @@ interface SpeechJs extends JsModuleInvokers {
 
     void dispose(String id);
 
+    @OptionalElement
     void bindTrigger(Element host, Element trigger, String id, String mode);
 
     void unbindTrigger(String id);
 
+    @OptionalElement
     void bindKey(Element host, String id, JsonNode keys, String mode);
 
     void unbindKey(String id);
 
+    @OptionalElement
     void finishBefore(String id, Element element, String key);
 
     void unfinishBefore(String key);
