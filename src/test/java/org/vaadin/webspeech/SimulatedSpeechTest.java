@@ -7,28 +7,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.vaadin.webspeech.ui.DictationButton;
 
+import com.vaadin.browserless.BrowserlessTest;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.textfield.TextArea;
 
-class SimulatedSpeechTest {
+class SimulatedSpeechTest extends BrowserlessTest {
 
     private UI ui;
 
     @BeforeEach
     void setUp() {
-        ui = new UI();
-        // Like browserless test frameworks do
-        UI.setCurrent(ui);
-    }
-
-    @AfterEach
-    void tearDown() {
-        UI.setCurrent(null);
+        ui = UI.getCurrent();
     }
 
     @Test

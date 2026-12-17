@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.vaadin.webspeech.RecognitionErrorCode;
@@ -15,11 +14,12 @@ import org.vaadin.webspeech.SimulatedSpeech;
 import org.vaadin.webspeech.SpeechRecognition;
 import org.vaadin.webspeech.TriggerMode;
 
+import com.vaadin.browserless.BrowserlessTest;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.i18n.I18NProvider;
 
-class I18nTest {
+class I18nTest extends BrowserlessTest {
 
     private static final Locale ES = Locale.of("es");
 
@@ -27,13 +27,7 @@ class I18nTest {
 
     @BeforeEach
     void setUp() {
-        ui = new UI();
-        UI.setCurrent(ui);
-    }
-
-    @AfterEach
-    void tearDown() {
-        UI.setCurrent(null);
+        ui = UI.getCurrent();
     }
 
     private static I18NProvider provider(Map<String, String> translations, String missing) {
